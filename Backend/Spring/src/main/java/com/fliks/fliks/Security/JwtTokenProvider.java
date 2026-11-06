@@ -22,7 +22,7 @@ import java.util.Date;
 @Component
 public class JwtTokenProvider {
 
-    private final long expiresIn = 24 * 60 * 60 * 1000L; //in milliseconds
+    private final long expiresIn = 15 * 60 * 1000L; //in milliseconds
     private final SecretKey signingKey;
 
     private final MyUserDetails myUserDetails;
