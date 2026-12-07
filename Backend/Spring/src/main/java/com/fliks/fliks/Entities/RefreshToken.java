@@ -21,7 +21,7 @@ public class RefreshToken {
     private int userId;
 
     @Getter
-    @Column(name = "family_id", nullable = false, unique = true, updatable = false)
+    @Column(name = "family_id", nullable = false, updatable = false)
     private UUID familyId;
 
     @Getter

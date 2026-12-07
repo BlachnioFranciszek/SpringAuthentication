@@ -36,7 +36,7 @@ public class UserService {
     @Transactional
     public AuthResponseDTO signup(String userName, String userMail, String userPassword) {
         if (userRepository.existsByEmail(userMail)) {
-            throw new CustomException("User already exists", HttpStatus.UNPROCESSABLE_CONTENT);
+            throw new CustomException("User already exists", HttpStatus.CONFLICT);
         }
 
         User savedUser = userRepository.save(new User(userName, userMail, passwordEncoder.encode(userPassword)));
@@ -46,9 +46,10 @@ public class UserService {
 
     @Transactional
     public AuthResponseDTO login(String userMail, String userPassword) {
-        User user = userRepository.findByEmail(userMail);
+        User user = userRepository.findByEmail(userMail)
+                .orElseThrow(() -> new CustomException("Invalid email or password", HttpStatus.UNAUTHORIZED));
 
-        if (user == null || !passwordEncoder.matches(userPassword, user.getPassword())) {
+        if (!passwordEncoder.matches(userPassword, user.getPassword())) {
             throw new CustomException("Invalid email or password", HttpStatus.UNAUTHORIZED);
         }
 
@@ -80,6 +81,8 @@ public class UserService {
 
         if (oldRefreshToken.isRevoked()) {
 //            The user token might be compromised so we log him out of the device
+//            TODO: fix
+            log.info("Someone tried to use an invalid refresh token: {}", oldRawRefreshToken);
             refreshTokenRepository.revokeAllTokensByFamilyId(familyId);
             throw new CustomException("Invalid refresh token", HttpStatus.UNAUTHORIZED);
         }

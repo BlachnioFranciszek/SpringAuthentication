@@ -7,6 +7,12 @@ import com.fliks.fliks.Entities.User;
 
 public final class TestDataFactory {
 
+    private final static String mainPath = "/api/users";
+    public final static String loginPath = mainPath + "/login";
+    public final static String signUpPath = mainPath + "/signup";
+    public final static String refreshPath = mainPath + "/refresh";
+
+
     private TestDataFactory() {}
 
     public static UserDataDTO signupRequest() {

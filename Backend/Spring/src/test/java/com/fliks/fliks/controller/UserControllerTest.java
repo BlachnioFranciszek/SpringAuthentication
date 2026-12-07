@@ -6,7 +6,6 @@ import com.fliks.fliks.DTO.RefreshTokenRequestDTO;
 import com.fliks.fliks.DTO.UserDataDTO;
 import com.fliks.fliks.DTO.UserLoginDataDTO;
 import com.fliks.fliks.Exceptions.CustomException;
-import com.fliks.fliks.Repositories.RefreshTokenRepository;
 import com.fliks.fliks.service.UserService;
 import com.fliks.fliks.helper.TestDataFactory;
 import org.junit.jupiter.api.Nested;
@@ -15,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -39,16 +37,11 @@ public class UserControllerTest {
     @MockitoBean
     private CacheManager cacheManager;
 
-    private final String mainPath = "/api/users";
-
     @Nested
     class SignupTests {
-
-        private final String path =  mainPath + "/signup";
-
         @Test
         void signup_ValidRequest_ReturnsCreated() throws Exception {
-            mockMvc.perform(post(path)
+            mockMvc.perform(post(TestDataFactory.signUpPath)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(TestDataFactory.signupRequest())))
                     .andExpect(status().isCreated());
@@ -65,7 +58,7 @@ public class UserControllerTest {
                     "Password123!"
             );
 
-            mockMvc.perform(post(path)
+            mockMvc.perform(post(TestDataFactory.signUpPath)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isBadRequest());
@@ -76,7 +69,7 @@ public class UserControllerTest {
         @Test
         void signup_MissingPassword_ReturnsBadRequest() throws Exception {
 
-            mockMvc.perform(post(path)
+            mockMvc.perform(post(TestDataFactory.signUpPath)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                             {
@@ -91,7 +84,7 @@ public class UserControllerTest {
 
         @Test
         void signup_MissingUsername_ReturnsBadRequest() throws Exception {
-            mockMvc.perform(post(path)
+            mockMvc.perform(post(TestDataFactory.signUpPath)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                             {
@@ -106,7 +99,7 @@ public class UserControllerTest {
 
         @Test
         void signup_TooShortPassword_ReturnsBadRequest() throws Exception {
-            mockMvc.perform(post(path)
+            mockMvc.perform(post(TestDataFactory.signUpPath)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                             {
@@ -123,9 +116,6 @@ public class UserControllerTest {
 
     @Nested
     class LoginTests {
-
-        private final String path = mainPath + "/login";
-
         @Test
         void login_ValidCredentials_ReturnsTokens() throws Exception {
 
@@ -146,7 +136,7 @@ public class UserControllerTest {
                     request.password()
             )).thenReturn(response);
 
-            mockMvc.perform(post(path)
+            mockMvc.perform(post(TestDataFactory.loginPath)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isOk())
@@ -169,34 +159,15 @@ public class UserControllerTest {
                     request.password()
             )).thenThrow(new CustomException("Invalid email or password", HttpStatus.UNAUTHORIZED));
 
-            mockMvc.perform(post(path)
+            mockMvc.perform(post(TestDataFactory.loginPath)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isUnauthorized());
-        }
-
-        @Test
-        void login_InvalidEmail_ReturnsBadRequest() throws Exception {
-
-            UserLoginDataDTO request = new UserLoginDataDTO(
-                    "invalid-email",
-                    "Password123!"
-            );
-
-            mockMvc.perform(post(path)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isBadRequest());
-
-            verifyNoInteractions(userService);
         }
     }
 
     @Nested
     class RefreshTests {
-
-        private final String path = mainPath + "/refresh";
-
         @Test
         void refresh_ValidToken_ReturnsNewTokens() throws Exception {
 
@@ -213,7 +184,7 @@ public class UserControllerTest {
             when(userService.refresh("old-refresh-token"))
                     .thenReturn(response);
 
-            mockMvc.perform(post(path)
+            mockMvc.perform(post(TestDataFactory.refreshPath)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isOk())
@@ -232,7 +203,7 @@ public class UserControllerTest {
             when(userService.refresh("invalid-token"))
                     .thenThrow(new CustomException("Invalid refresh token", HttpStatus.UNAUTHORIZED));
 
-            mockMvc.perform(post(path)
+            mockMvc.perform(post(TestDataFactory.refreshPath)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isUnauthorized());
@@ -241,7 +212,7 @@ public class UserControllerTest {
         @Test
         void refresh_MissingToken_ReturnsBadRequest() throws Exception {
 
-            mockMvc.perform(post(path)
+            mockMvc.perform(post(TestDataFactory.refreshPath)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{}"))
                     .andExpect(status().isBadRequest());

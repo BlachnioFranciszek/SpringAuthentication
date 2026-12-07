@@ -2,6 +2,7 @@ package com.fliks.fliks.Entities;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.UUID;
 
@@ -22,10 +23,12 @@ public class User {
     @Column(nullable = false)
     private String username;
 
+    @Getter
     @Column(nullable = false, unique = true)
     private String email;
 
     @Getter
+    @Setter
     @Column(nullable = false)
     private String password;
 
